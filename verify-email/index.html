@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../public/icon.png" />
+  <link rel="apple-touch-icon" href="../public/icon.png" />
+  <title>Verify Your Email — Melodify</title>
+  <meta name="description" content="Verify your email address to activate your Melodify account." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('melodify-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-elevated: #1c1c1c;
+      --surface-hover: #242424;
+      --border: #2a2a2a;
+      --border-strong: #3b3b3b;
+      --text: #f5f5f5;
+      --text-muted: #a8a8a8;
+      --text-soft: #7a7a7a;
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.28);
+      --green-text: #86efac;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.28);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.28);
+      --red-text: #fca5a5;
+    }
+
+    :root[data-theme='light'] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-elevated: #f3f3f3;
+      --surface-hover: #e9e9e9;
+      --border: #e5e5e5;
+      --border-strong: #d0d0d0;
+      --text: #141414;
+      --text-muted: #595959;
+      --text-soft: #8c8c8c;
+      --green: #15803d;
+      --green-hover: #166534;
+      --green-soft: rgba(21, 128, 61, 0.1);
+      --green-border: rgba(21, 128, 61, 0.24);
+      --green-text: #14532d;
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.1);
+      --amber-border: rgba(180, 83, 9, 0.22);
+      --red: #d93025;
+      --red-soft: rgba(217, 48, 37, 0.1);
+      --red-border: rgba(217, 48, 37, 0.22);
+      --red-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-elevated);
+    }
+
+    .theme-btn .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme='light'] .theme-btn .icon-sun {
+      display: block;
+    }
+
+    :root[data-theme='light'] .theme-btn .icon-moon {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 28px 32px;
+      text-align: center;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 20px;
+      position: relative;
+      border: 1px solid transparent;
+    }
+
+    .status-icon.loading {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .status-icon.success {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .status-icon.warning {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .status-icon.error {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(29, 185, 84, 0.25);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(29, 185, 84, 0.25);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .notice {
+      font-size: 13px;
+      line-height: 1.5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .notice.success {
+      background: var(--green-soft);
+      color: var(--green-text);
+      border: 1px solid rgba(29, 185, 84, 0.25);
+    }
+
+    .notice.error {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--text-soft);
+    }
+
+    .hint {
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .footer a {
+      color: var(--text-soft);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme">
+    <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  </button>
+
+  <main class="card" role="status" aria-live="polite">
+    <a href="/" class="brand">
+      <img src="../public/icon.png" alt="Melodify" class="brand-icon" width="34" height="34" />
+      <span class="brand-name">Melodify</span>
+    </a>
+
+    <div id="status-icon" class="status-icon loading">
+      <div class="spinner"></div>
+    </div>
+
+    <h1 id="title">Verifying your email…</h1>
+    <p id="desc" class="desc">Please wait a moment while we confirm your verification link.</p>
+
+    <div id="live-pill" class="live-pill hidden">
+      <span class="live-dot"></span>
+      <span id="live-pill-text">Syncing with your Melodify app</span>
+    </div>
+
+    <div id="notice" class="notice hidden"></div>
+
+    <div id="actions" class="actions hidden"></div>
+
+    <p id="hint" class="hint hidden"></p>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Melodify</span>
+    <a href="/">Home</a>
+  </footer>
+
+  <script>
+    /**
+     * Default production API Gateway URL.
+     * Override temporarily with ?api=https://your-gateway-url
+     */
+    const DEFAULT_API_BASE_URL = 'https://api.melodify.tech';
+
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token')?.trim() || '';
+    const vs = params.get('vs')?.trim() || '';
+    const apiBaseUrl = (params.get('api')?.trim() || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+
+    document.getElementById('year').textContent = String(new Date().getFullYear());
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('melodify-theme', next);
+      } catch (e) {}
+    });
+
+    const elIcon = document.getElementById('status-icon');
+    const elTitle = document.getElementById('title');
+    const elDesc = document.getElementById('desc');
+    const elLivePill = document.getElementById('live-pill');
+    const elLivePillText = document.getElementById('live-pill-text');
+    const elNotice = document.getElementById('notice');
+    const elActions = document.getElementById('actions');
+    const elHint = document.getElementById('hint');
+
+    let cooldownTimer = null;
+
+    const ICONS = {
+      success: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      warning: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+      error: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+    };
+
+    function setNotice(type, text) {
+      if (!text) {
+        elNotice.classList.add('hidden');
+        elNotice.textContent = '';
+        return;
+      }
+      elNotice.className = `notice ${type}`;
+      elNotice.textContent = text;
+    }
+
+    function clearActions() {
+      elActions.innerHTML = '';
+      elActions.classList.add('hidden');
+    }
+
+    function addButton({ label, variant = 'primary', onClick, href }) {
+      if (href) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.className = `btn btn-${variant}`;
+        link.textContent = label;
+        elActions.appendChild(link);
+        elActions.classList.remove('hidden');
+        return link;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-${variant}`;
+      btn.textContent = label;
+      btn.addEventListener('click', onClick);
+      elActions.appendChild(btn);
+      elActions.classList.remove('hidden');
+      return btn;
+    }
+
+    function renderState({ kind, title, desc, liveText = '', hint = '' }) {
+      elIcon.className = `status-icon ${kind}`;
+      elIcon.innerHTML = kind === 'loading' ? '<div class="spinner"></div>' : ICONS[kind];
+      elTitle.textContent = title;
+      elDesc.textContent = desc;
+
+      if (liveText) {
+        elLivePillText.textContent = liveText;
+        elLivePill.classList.remove('hidden');
+      } else {
+        elLivePill.classList.add('hidden');
+      }
+
+      if (hint) {
+        elHint.textContent = hint;
+        elHint.classList.remove('hidden');
+      } else {
+        elHint.classList.add('hidden');
+      }
+    }
+
+    function startResendCooldown(btn, seconds) {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let remaining = Math.max(1, Math.ceil(Number(seconds) || 60));
+      btn.disabled = true;
+      btn.textContent = `Resend available in ${remaining}s`;
+
+      cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          btn.disabled = false;
+          btn.textContent = 'Resend verification email';
+          return;
+        }
+        btn.textContent = `Resend available in ${remaining}s`;
+      }, 1000);
+    }
+
+    async function resendVerification(btn) {
+      setNotice('', '');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      try {
+        const body = {};
+        if (token) body.token = token;
+        if (vs) body.verificationSessionId = vs;
+
+        const res = await fetch(`${apiBaseUrl}/api/auth/resend-verification`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+
+        if (res.ok && payload.success !== false) {
+          setNotice('success', payload.message || 'A new verification email has been sent. Please check your inbox.');
+          startResendCooldown(btn, 60);
+          return;
+        }
+
+        const retryAfter = payload?.error?.details?.retryAfterSeconds;
+        setNotice('error', payload.message || 'Unable to resend verification email right now.');
+        if (res.status === 429 && retryAfter) {
+          startResendCooldown(btn, retryAfter);
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Resend verification email';
+        }
+      } catch (err) {
+        setNotice('error', 'Network error while resending email. Please check your connection and try again.');
+        btn.disabled = false;
+        btn.textContent = 'Resend verification email';
+      }
+    }
+
+    async function verifyEmail() {
+      clearActions();
+      setNotice('', '');
+
+      if (!token) {
+        renderState({
+          kind: 'warning',
+          title: 'Missing verification token',
+          desc: 'This link appears to be incomplete. Please open the exact verification link from your email inbox.',
+          hint: 'You can safely close this tab.',
+        });
+        addButton({ label: 'Back to Melodify home', variant: 'secondary', href: '/' });
+        return;
+      }
+
+      renderState({
+        kind: 'loading',
+        title: 'Verifying your email…',
+        desc: 'Please wait a moment while we confirm your verification link.',
+      });
+
+      const query = new URLSearchParams({ token });
+      if (vs) query.set('vs', vs);
+
+      try {
+        const res = await fetch(`${apiBaseUrl}/api/verify-email?${query.toString()}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+        });
+
+        const payload = await res.json().catch(() => ({}));
+
+        if (res.ok && payload.success !== false) {
+          const alreadyVerified = /already verified/i.test(payload.message || '');
+          renderState({
+            kind: 'success',
+            title: alreadyVerified ? 'Email already verified' : 'Email verified!',
+            desc: vs
+              ? 'Your account is confirmed. You can switch back to the Melodify app — it should continue logging you in automatically.'
+              : 'Your Melodify account is now verified. You can return to the app and log in anytime.',
+            liveText: vs ? 'Live login notification sent to your app' : '',
+            hint: 'You can safely close this tab.',
+          });
+          addButton({ label: 'Back to Melodify home', variant: 'secondary', href: '/' });
+          return;
+        }
+
+        const errorCode = payload?.error?.code || '';
+        const isExpired = errorCode === 'TOKEN_EXPIRED' || /expired/i.test(payload.message || '');
+
+        renderState({
+          kind: isExpired ? 'warning' : 'error',
+          title: isExpired ? 'Verification link expired' : 'Verification failed',
+          desc: payload.message || 'This verification link is invalid or has already been used.',
+          hint: isExpired ? 'Verification links expire after 15 minutes for your security.' : '',
+        });
+
+        if (token || vs) {
+          const resendBtn = addButton({
+            label: 'Resend verification email',
+            variant: 'primary',
+            onClick: () => resendVerification(resendBtn),
+          });
+        }
+        addButton({ label: 'Back to Melodify home', variant: 'secondary', href: '/' });
+      } catch (err) {
+        renderState({
+          kind: 'error',
+          title: 'Could not reach Melodify',
+          desc: 'We encountered a network error while verifying your email. Please check your connection and try again.',
+        });
+
+        addButton({
+          label: 'Try again',
+          variant: 'primary',
+          onClick: verifyEmail,
+        });
+      }
+    }
+
+    verifyEmail();
+  </script>
+</body>
+
+</html>

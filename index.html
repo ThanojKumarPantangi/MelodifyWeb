@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="./public/icon.png" />
+  <link rel="apple-touch-icon" href="./public/icon.png" />
+  <title>Melodify — Native Music Player for Mobile &amp; Desktop</title>
+  <meta name="description" content="Ad-free music streaming with lossless FLAC playback, synced lyrics, offline downloads, and native apps for Android, macOS, Windows, and Linux." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('melodify-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --surface: #141414;
+      --surface-hover: #1a1a1a;
+      --border: #232323;
+      --border-strong: #323232;
+      --text: #ededed;
+      --text-secondary: #9c9c9c;
+      --text-tertiary: #6e6e6e;
+      --accent: #e5392a;
+      --btn-bg: #ededed;
+      --btn-text: #0c0c0c;
+      --btn-hover: #ffffff;
+      --nav-bg: rgba(12, 12, 12, 0.88);
+    }
+
+    :root[data-theme='light'] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-hover: #f3f3f3;
+      --border: #e5e5e5;
+      --border-strong: #d4d4d4;
+      --text: #141414;
+      --text-secondary: #595959;
+      --text-tertiary: #8c8c8c;
+      --accent: #d93025;
+      --btn-bg: #141414;
+      --btn-text: #ffffff;
+      --btn-hover: #2b2b2b;
+      --nav-bg: rgba(250, 250, 250, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .icon-btn .sun {
+      display: none;
+    }
+
+    :root[data-theme='light'] .icon-btn .sun {
+      display: block;
+    }
+
+    :root[data-theme='light'] .icon-btn .moon {
+      display: none;
+    }
+
+    .menu-btn {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 12px 24px 16px;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav.open {
+      display: flex;
+    }
+
+    .mobile-nav a {
+      padding: 8px 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .mobile-nav a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 96px 0 80px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-icon {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 700;
+      letter-spacing: -0.038em;
+      line-height: 1.08;
+      max-width: 720px;
+      text-wrap: balance;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-size: clamp(15.5px, 1.8vw, 18px);
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.6;
+      text-wrap: balance;
+      margin-bottom: 32px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-hover);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-hover);
+    }
+
+    .hero-meta {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      margin-bottom: 10px;
+    }
+
+    .section h2 {
+      font-size: clamp(24px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 36px;
+    }
+
+    /* Editorial Feature List (2-column hairline grid) */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 48px;
+    }
+
+    .spec-item {
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .spec-item code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+
+    .spec-item h3 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spec-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .spec-item p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Apps / Downloads */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .app-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .app-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .app-head h3 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .app-stack {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .app-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .app-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .app-list li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--text-tertiary);
+    }
+
+    .app-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .app-link span:first-child {
+      min-width: 0;
+    }
+
+    .app-link:hover {
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 40px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+
+      .menu-btn {
+        display: inline-flex;
+      }
+
+      .nav-right {
+        gap: 8px;
+      }
+
+      .hero {
+        padding: 64px 0 52px;
+      }
+
+      .hero-icon {
+        width: 68px;
+        height: 68px;
+        margin-bottom: 20px;
+      }
+
+      .section {
+        padding: 48px 0;
+      }
+
+      .spec-grid,
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-row .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap nav">
+      <a href="/" class="brand">
+        <img src="./public/icon.png" alt="Melodify" width="26" height="26" />
+        <span>Melodify</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#downloads">Downloads</a>
+        </nav>
+
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="8" x2="20" y2="8"></line><line x1="4" y1="16" x2="20" y2="16"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#features">Features</a>
+      <a href="#downloads">Downloads</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <img src="./public/icon.png" alt="Melodify app icon" class="hero-icon" width="56" height="56" />
+      <h1>A native, ad-free music player for phone and desktop.</h1>
+      <p>
+        Stream lossless FLAC audio, follow time-synced lyrics, download tracks for offline listening, and hand off playback across Android, macOS, Windows, and Linux.
+      </p>
+
+      <div class="cta-row">
+        <a href="https://github.com/ThanojKumarPantangi/MelodifyRelease" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Download for Android
+        </a>
+        <a href="https://github.com/ThanojKumarPantangi/MelodifyDesktopRelease" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          Download for Desktop
+        </a>
+      </div>
+
+      <div class="hero-meta">
+        Android 8.0+ (FOSS &amp; GMS) &nbsp;&middot;&nbsp; macOS, Windows &amp; Linux (native Go, no Electron)
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="section-label">Features</div>
+      <h2>Built for listening, not clutter.</h2>
+
+      <div class="spec-grid">
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Lossless &amp; adaptive streaming</h3>
+          <p>Ad-free playback at 96, 160, or 320 kbps with automatic FLAC / DASH lossless matching and fallback when a lossless stream isn't available.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Synced multi-provider lyrics</h3>
+          <p>Time-synced lyrics fetched from YouLyPlus, LRCLIB, Kugou, and Spotify with auto-scroll, click-to-seek, local caching, and shareable lyric cards.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Offline downloads &amp; caching</h3>
+          <p>Save songs, albums, and playlists for offline playback with selectable download quality and automatic local audio caching.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Melodify Connect &amp; cloud sync</h3>
+          <p>Pair your phone and computer over local Wi-Fi (<code>_melodify._tcp.</code>) for instant playback handoff, plus cloud queue and state sync across devices.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>10-band EQ &amp; playback controls</h3>
+          <p>Real-time equalizer (31 Hz – 16 kHz) with presets, loudness normalization, track crossfade, sleep timer, playback speed, and Bluetooth auto-resume.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Canvas artwork &amp; 3D player</h3>
+          <p>Looping video canvases on mobile and cursor-reactive 3D album art with dynamic album color themes on desktop.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Listening stats &amp; recaps</h3>
+          <p>Daily, weekly, monthly, and yearly breakdowns of your plays and listening time, plus story-style recaps on Android.</p>
+        </div>
+
+        <div class="spec-item">
+          <h3><span class="spec-dot"></span>Integrations &amp; widgets</h3>
+          <p>Android home screen widgets, optional Spotify linking for Canvas &amp; Lyrics, Last.fm scrobbling with an offline outbox, and Discord Rich Presence.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads -->
+    <section id="downloads" class="section">
+      <div class="section-label">Downloads</div>
+      <h2>Official GitHub releases</h2>
+
+      <div class="apps-grid">
+        <article class="app-panel">
+          <div>
+            <div class="app-head">
+              <h3>Melodify Mobile</h3>
+              <span class="app-stack">Android 8.0+</span>
+            </div>
+            <p class="app-desc">Written in Kotlin with Jetpack Compose, Material 3, and Media3 (ExoPlayer). Available in FOSS and GMS builds.</p>
+            <ul class="app-list">
+              <li>Background playback with media notification controls</li>
+              <li>Home screen player, playlist, and turntable widgets</li>
+              <li>Auto song radio, sleep timer, and active session manager</li>
+              <li>Story-style listening recaps and lyrics image cards</li>
+            </ul>
+          </div>
+          <a href="https://github.com/ThanojKumarPantangi/MelodifyRelease" target="_blank" rel="noopener noreferrer" class="app-link">
+            <span>View Android releases on GitHub</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+
+        <article class="app-panel">
+          <div>
+            <div class="app-head">
+              <h3>Melodify Desktop</h3>
+              <span class="app-stack">macOS &middot; Win &middot; Linux</span>
+            </div>
+            <p class="app-desc">Compiled native Go binary with GPU-accelerated rendering and zero Electron overhead for fast startup and low memory use.</p>
+            <ul class="app-list">
+              <li>MacBook notch island and menu bar / system tray mini player</li>
+              <li>Full-screen 3D album art, synced lyrics, and podcasts</li>
+              <li>10-band EQ, ⌘K / Ctrl+K quick search, and dynamic themes</li>
+              <li>Last.fm scrobbling, Discord Rich Presence, and local MCP</li>
+            </ul>
+          </div>
+          <a href="https://github.com/ThanojKumarPantangi/MelodifyDesktopRelease" target="_blank" rel="noopener noreferrer" class="app-link">
+            <span>View Desktop releases on GitHub</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>&copy; <span id="year"></span> Melodify</span>
+      <div class="footer-links">
+        <a href="https://github.com/ThanojKumarPantangi/MelodifyRelease" target="_blank" rel="noopener noreferrer">Mobile Releases</a>
+        <a href="https://github.com/ThanojKumarPantangi/MelodifyDesktopRelease" target="_blank" rel="noopener noreferrer">Desktop Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = String(new Date().getFullYear());
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('melodify-theme', next);
+      } catch (e) {}
+    });
+
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+
+    menuBtn.addEventListener('click', () => {
+      const open = mobileNav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    mobileNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+
+</html>
