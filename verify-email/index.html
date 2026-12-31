@@ -608,7 +608,7 @@
           hint: isExpired ? 'Verification links expire after 15 minutes for your security.' : '',
         });
 
-        if (token || vs) {
+        if (isExpired && (token || vs)) {
           const resendBtn = addButton({
             label: 'Resend verification email',
             variant: 'primary',
